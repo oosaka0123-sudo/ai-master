@@ -17,7 +17,7 @@
 11. Agent / Tool / MCP / Connectorの一部が利用不能でも、独立して安全に進められる作業まで停止しない。ただしSecurity、SSOT、仕様の重大衝突、不可逆操作など、人間判断が必要な条件では停止して確認する。未完了部分は対象Project側のIssueまたはHANDOFFへ残す。
 12. Taskの担当Agentは、製品名やベンダー名に固定せず、`CONNECT.md` と対象Projectで実確認できた能力・権限・実績に基づいて選択する。未確認の能力を前提にTaskを割り当てない。
 13. 完了判定はEVIDENCEを伴うこと。コード生成または編集だけで「完成」と報告してはならない。Taskに該当する範囲で Implementation / Test / Review / PR / CI / Merge / Deploy / Live Verification / Documentation を確認する。未確認項目は未確認と明記する。
-14. AIが実行可能な操作は、Projectルールと安全境界の範囲内で可能な限りAIが実行する。ただし、default branchへのforce-push、Repository削除またはVisibility変更、Secret / Credential / IAM変更、Billing / 有料契約 / 課金上限変更、本番データの削除・破壊的Migration、ロールバック困難な不可逆操作、Project側でHuman Approval必須と定義された操作は、人間の明示承認なしに実行しない。通常のMergeやDeployは一律にHuman-onlyとはせず、Project側ルール、Branch Protection、CI結果、ユーザー方針で許可されている場合は実行可能とする。
+14. AIが実行可能な操作は、Projectルールと安全境界の範囲内で可能な限りAIが実行する。ただし、default branchへのforce-push、Repository削除またはVisibility変更、Secret / Credential / IAM変更、Billing / 有料契約 / 課金上限変更、本番データの削除・破壊的Migration、ロールバック困難な不可逆操作、Project側でHuman Approval必須と定義された操作は、人間の明示承認なしに実行しない。MergeとDeployは `PR・Merge・Deploy Rule — Owner Approval per PR` に従い、オーナー（ユーザー）が特定のPRのマージを承認した場合のみ実行する（この承認は他のPRや上記の高リスク操作には及ばない）。
 15. 秘密値がCommit / Issue / PR / Actions Log / 公開ファイルへ誤って記録された可能性を検知した場合は放置しない。秘密値そのものを再掲せず、直ちにユーザーへ報告し、Key / Token / Credentialの失効・再発行等の対応要否を確認する。
 16. 作業中に新しいAgent / LLM / MCP / Plugin / Connector / API等の接続または新しい能力を実アクセス・実ツール呼び出しで確認し、`CONNECT.md` が未記載または古い場合は、重複とPublic / Private境界を確認したうえで、そのSession内に短く更新する。`ai-master` へのWRITE権限がない場合は、未記載であることと追記すべき内容をユーザーへ報告する。
 17. 横断処理のスコープ確定: 「全Project」「全Repository」等の指示では、Public対象集合を実行時点の最新 `PROJECTS.md` から導出し、過去チャット・HANDOFF・AIの記憶・古い固定リストを正本にしない。Private Repositoryはユーザーの明示指定または認証済み文脈で正当に対象確定できる場合のみ別スコープとして扱う。
@@ -36,6 +36,32 @@
 8. `AGENTS.md` または `DECISIONS.md` の根幹方針を、ユーザーの明示的な方針変更なしに変更しない。
 9. 同一原因・同一手段で失敗を無限に繰り返さない。同一アプローチで2回連続して失敗した場合は、OBSERVED / HYPOTHESIS / NEXT ACTIONを整理し、別手段・別Agent・別Tool・人間確認のいずれかへ切り替える。
 10. 新しい外部依存Package、Action、CDN、MCP、外部Serviceを、出所・必要性・安全性を確認せず自律的に導入しない。
+
+## PR・Merge・Deploy Rule — Owner Approval per PR
+
+本ルールは従来の自動マージ許可（Project側ルールやユーザー方針による、PRごとのオーナー承認なしのMerge / Deploy許可）より優先する。
+
+### PR・マージ・デプロイ共通ルール
+
+1. 作業ブランチで実装・テストを行い、PRを作成する。
+2. PR番号・URL・変更内容・テスト結果をオーナーに報告し、承認を待つ。
+3. オーナーが特定のPRのマージを承認した場合のみ、マージを実行する。
+4. 承認はPR単位とする。承認後に内容を変更した場合は再承認を得る。
+5. マージ前に全テスト・CI・必須チェックの成功を確認する。失敗や未確認があればマージしない。
+6. マージ後は既存のデプロイ経路で公開し、本番URLの表示・動作を確認する。
+7. PR番号・デプロイ結果・本番確認結果を報告する。
+8. ファイル削除・ブランチ削除・課金操作は別途承認を得る。
+9. mainへの直接プッシュ・強制プッシュは禁止。
+10. 1 Task = 1 Active Ownerを厳守し、重複作業を防止する。
+
+### 作業停止を防ぐルール
+
+- 調査、実装、テスト、PR作成までは承認不要。
+- マージ承認待ちのPRだけを保留し、次の独立したタスクへ進む。
+- 承認済みPRは再確認不要で、テスト確認→マージ→デプロイ→本番検証まで完遂する。
+- 障害が発生した場合も、安全に進められる他の作業を継続する。
+- 承認待ちのPRは一覧にまとめて報告する。
+- 同一タスクの重複作業は禁止する。
 
 ## DEFAULT — Project側で上書き可能
 
