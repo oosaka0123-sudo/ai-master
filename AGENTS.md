@@ -93,6 +93,28 @@
 14. **Remote Desktop Commander fallback**: Remote Desktop Commander が利用不能・未接続・不安定で、Windows端末へのリモートCLI操作が必要な場合は、代替経路として **Tailscale + Windows OpenSSH** を優先する。使用前に対象端末のTailscale接続、OpenSSH稼働、認証・到達性を実確認し、未確認の接続を `CONNECTED` と扱わない。Cloud Firstで代替できる処理は、引き続きGitHub Actions / Remote HTTP MCP等のクラウド経路を優先する。
 15. **Primary Local Windows Execution Node — ks-03（ADR-017）**: ADR-013 / ADR-015 の Cloud First を先に適用し、ローカルWindows実行が本当に必要な場合だけ本ルールを使う。まずTaskに必要な能力を特定し、その能力を持つlive-verifiedな端末の中では `ks-03` を第一選択とする。`ks-03` がlive verificationを通らない場合、または必要能力が `ks-pc02` にしか存在しない場合だけ、live-verifiedな `ks-pc02` をfallbackとして使う。実行前には少なくとも (a) remote bridgeの応答、(b) user-session依存Taskでは必要なWindows user session、(c) 必要Toolの存在と認証状態、を確認する。必要条件を満たさない場合は必須Checkを黙って弱めず、別の同等経路へ切り替えるか、理由付きで deferred / blocked と報告する。同一Taskを複数端末で同時実装せず、ローカル成果はGitHubへ反映してGitHubをSSOTのまま維持する。
 
+## Web Development — Claude Code lead / GOAL-oriented delivery
+
+ユーザーがClaude Codeを主力とするWeb開発プロジェクトでは、能力・認証を実確認したClaude Codeを実装の第一候補とする。GLOBAL MUST 12の能力ベース選定を維持し、利用不能時は承認済みの代替経路・担当者を選ぶ。
+
+- Claude Code: 設計・制作・実装・テスト・修復を主担当とし、許可済みの通常Merge / Deploy / Live Verificationまで継続する。
+- ChatGPT: コーディネーション、仕様・優先順位・競合管理、独立検収、障害切り分けを主担当とする。実装担当と検収担当の独立性を維持し、ChatGPT自身が実装した変更は別のReviewerで検収する。
+- Gemini / Antigravity等: 必要に応じ独立調査・レビュー。既存のLv1-Lv5 Routingを適用し、未実施のレビューを合格扱いしない。
+- GitHub Actions等: 承認済みの配信経路でテスト、ビルド、配信、公開確認、必要な復旧を行う。追加課金や未承認の依存関係を導入しない。
+
+PR作成は通過点であり、GOALが本番反映を含む場合は原則としてそこで終了しない。実行開始時に対象Repository、ブランチ保護、レビュー条件、配信ワークフロー、実際の認証・起動権限、対象公開先、復元方法を確認する。実装→テスト→PR→必要な独立検収・CI→通常Merge→許可済みDeploy→本番検証→証拠記録を続行する。変更対象のSHAとレビュー対象を一致させ、更新後は必要な検査を再実施する。未検証の変更やデータは公開しない。
+
+Project側の既存の一律Human-only / PR-stop規定は勝手に無視せず、ユーザーの承認した移行スコープで個別に見直す。移行完了までは現行Projectルールを適用する。通常配信のためだけに人間の都度操作を要求しない設計を目指すが、GLOBAL MUST 14のHuman Gate、Branch Protection、Project固有の安全ゲート、Secret / Credential / IAM / Billing等の明示承認条件は変更しない。権限・安全ゲートを迂回しない。
+
+配信経路・公開対象・更新頻度・復元手順・データ公開ゲート等の具体的な設定は各Projectの正本に記載する。失敗時は原因と影響を切り分け、安全な修復・承認済みロールバック・代替経路を実行する。必須条件が満たせない場合は該当操作を保留し、独立して進められる作業を続け、未完了の理由と必要な最小操作を明示する。
+
+### 自律実行の有効化と配信ゲート
+
+- 権限の委任と技術的な接続可否を区別する。Projectごとにユーザー承認の根拠・実行主体・許可操作・配信先・有効化条件をProject正本に記録する。承認された通常操作は都度の本人承認を不要とする。ローカルルール変更だけで接続権限を追加しない。移行前の操作制限は、必要なレビューを経たローカルルールのマージと該当操作の準備完了まで維持する。
+- 通常Mergeは保護ルールに沿ったPRの統合、通常Deployは承認済み対象への復元可能な更新を指す。GLOBAL MUST節の第14項（Human Gate）および第4・5項（秘密情報・Public/Private境界）を維持する。強制マージ、保護設定の緩和、権限拡張、破壊的同期、不可逆な削除、未承認の外部接続・課金を自律実行の対象に含めない。
+- 必須の独立検収は実装者と異なるReviewerがPRに対象head SHA・判定・根拠を記録する。自己Approveや必須レビューの代用は禁止。head更新時は旧SHAの合格を失効させ、必要な検収とCIを再実行する。レビュー水準は既存Lv1-Lv5を維持する。
+- 配信前に検収済みPRと統合後のcommit SHA、承認済みworkflowのrevision、成果物hash、配信先を対応付け、実行時の入力と照合する。別Repositoryの配信経路も対象・ref・入力・書き込み先を限定する。復旧は事前承認済み手順と既知の正常版に限定し、新規修正は通常の検収を経る。必須条件が未達なら依存作業も保留し、独立した作業だけ継続する。
+
 ## Task Review Level Routing — Lv1-Lv5
 
 目的は、低リスクTaskを不必要なMulti-Agent reviewで遅くせず、重要Taskでは単独判断を防ぐことです。人数を増やすこと自体を目的にせず、必要最小の独立検証を使います。
