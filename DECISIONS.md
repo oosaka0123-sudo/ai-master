@@ -101,7 +101,7 @@
 
 ## ADR-014: 従量課金型の外部独立レビューは重要変更へ選択的に使う
 
-- Status: Accepted
+- Status: Superseded by the blog automation and AI cost boundary decision below (effective on approval/merge).
 - Decision:
   - 従量課金型の外部AIレビューを全PRへ常時自動実行せず、変更リスクと独立レビューの価値が高い場合に選択的に利用する。
   - PHP / API / JavaScript等の障害に直結しやすい変更、複数ページにまたがる大規模テンプレート変更、クライアント納品前・本番公開前、原因不明エラーや再発問題、Security / 認証周辺の重要変更では利用を優先する。
@@ -202,3 +202,12 @@
   - 意図的に廃止された文書を指すstale stubは残さず、Git historyと現行方針が一致する状態にする。
 - Reason: rootのファイル数と初期コンテキストを抑え、AIと人間が入口を素早く理解できる状態を維持しつつ、SSOTと既存automation互換性を守るため。
 - Compatibility: CONNECT / PROJECTS / DECISIONSのroot path、AGENTS New Session Protocol、AI_COUNCIL resume gateは変更しない。
+
+
+## ブログ自動公開とAI従量課金境界（第8項目・2026-12-10）
+
+- Status: Proposed — Owner policy confirmed; implementation and independent review pending.
+- Decision: 記事・画像のブログコンテンツは公開優先とし、機械的に強制された範囲・安全・動作チェックを通過すれば都度承認なしで公開し、編集上の問題は公開後にも改善する。ランキング・波データ・評価・ガイド・共通コードは変更しない。未確定順位を補完しない。一般のコード変更、認証・権限・課金設定・安全装置は従来のHuman Gateを維持する。
+- Cost: 従量課金AIは原則禁止。記事執筆用Claude Haiku 5.5と安価なGemini画像生成のみ自動実行可能。実モデルID・価格・設定は確認事項。高価格モデル、有料検索、その他の従量課金AI処理への自動切替は禁止。開発・独立レビューは規約に適合する既存契約内で行う。GitHub等の非AI運用APIは本禁止の対象外だが、未承認の追加課金は認めない。
+- Rollout: 関東の既存専用公開経路を最初に検証。公開コミット/成果物と検査対象の一致、許可範囲外変更の拒否、チェック改変不可、最小権限、公開後の確認を実証し、実証後に対象を拡大する。詳細な運用ルールはAGENTS.mdを正本とする。
+- Reason: 記事公開の遅延を減らす一方、波情報の信頼性と本番コード・機密・費用の境界を維持する。
