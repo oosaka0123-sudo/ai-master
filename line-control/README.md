@@ -22,7 +22,7 @@ GitHubを正本のまま、LINEから複数Projectの状態確認・再開操作
 
 ## 重要な設計
 
-`ai-master` には動的なSTATUSコピーを保存しません。LINEで管制盤を要求された時点、または監視チェック時点でGitHub APIから現在状態を取得します。Private Repository名や状態をPublic Masterへ永続化しません。
+`ai-master` には動的なSTATUSコピーを保存しません。LINEで管制盤を要求された時点、または監視チェック時点でGitHub APIから現在状態を取得します。Private Repository名や状態をMasterへ永続化しません。
 
 公開Web画面から操作する方式はMVPでは採用しません。制御命令はLINE Platformが署名したWebhook経由だけで受け付け、さらに `LINE_ALLOWED_USER_IDS` に一致するユーザーだけを許可します。
 

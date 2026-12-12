@@ -8,7 +8,7 @@
 2. OBSERVEDとHYPOTHESISを分離する。未確認のRepository、URL、ID、設定、仕様、接続状態を創作しない。
 3. `PROJECTS.md` から対象Repositoryを特定し、そのRepositoryの現在default branchとローカルルールを読む。
 4. 認証情報や秘密値を公開ファイル・Issue・PR・チャットへ転記しない。
-5. `ai-master` はPublicである。Private Repositoryの名前・存在・内部情報を明示承認なしに公開Masterへ追加しない。
+5. `ai-master` はPrivateである（2026-12-12オーナー決定、ADR-019）。Private Repositoryの名前・存在・内部情報は、Private化後も従来どおり明示承認なしにMasterへ追加しない（将来の再公開・他AIへの共有に備えた保護として維持する）。
 6. 作業開始時は必要な範囲でGitHub実態を確認する。古い文書と実態が違う場合、実態を現在状態の正とする。
 7. MasterとProjectへ同じ仕様・進捗を複製せず、Cross-Repositoryでは正本への参照を優先する。
 8. GLOBALルールとProject要求が重大に衝突し、安全に解決できない場合は差分を明示して人間へ確認する。

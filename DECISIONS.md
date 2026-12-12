@@ -202,3 +202,21 @@
   - 意図的に廃止された文書を指すstale stubは残さず、Git historyと現行方針が一致する状態にする。
 - Reason: rootのファイル数と初期コンテキストを抑え、AIと人間が入口を素早く理解できる状態を維持しつつ、SSOTと既存automation互換性を守るため。
 - Compatibility: CONNECT / PROJECTS / DECISIONSのroot path、AGENTS New Session Protocol、AI_COUNCIL resume gateは変更しない。
+
+## ADR-019: ai-masterをPrivate化する（ADR-010の前提更新）
+
+- Status: Accepted（2026-12-12、オーナーの明示的な方針決定に基づく。ADR-011準拠）
+- Decision:
+  - `ai-master` のVisibilityをPublicからPrivateへ変更する。変更操作はオーナーが行う（AGENTS.md GLOBAL MUST 14）。
+  - アクセスはオーナー、Claude Code（Claude GitHub App）、Gemini / Antigravity CLI（PC04のオーナー認証）、および既存システムに必要な認証済みサービスに限る。
+  - ADR-010の保護ルール（Private Repositoryの名前・存在・内部情報を明示承認なしに記録しない）は緩めずに維持する。ADR-010の「誰でも読めるPublic入口」という前提だけを本ADRで置き換える。
+- Reason: AI運用ルール・設計判断は独自ノウハウであり、第三者や許可していないAIから閲覧できない状態にするため。
+- Verification before change（2026-12-12）:
+  - GitHub Pagesなし、`schedule` トリガーなし、直近30日のActions実行0回（追加費用なし）。
+  - 他Repositoryのworkflow・コードから `ai-master` を認証なしで clone / raw取得 / API取得している箇所なし（参照は文書・リンクのみ）。
+  - PC04のgh・gitはオーナー認証でPrivate Repositoryを読めることを確認済み。
+  - Gemini（Antigravity CLI）による独立クロスチェックで、本ADRによる前提更新を条件として同意。
+- Compatibility:
+  - Public側の画面（例: ai-agentダッシュボード）にある `ai-master` へのリンクは、一般閲覧者には404になる。機能への影響はない。
+  - 認証なしのツール・Connectorは `ai-master` を読めなくなる。必要なものは実アクセスで権限を確認してから使う。
+- Re-evaluation trigger: オーナーが再公開を決めた場合、またはPrivate化で必要な連携が読めなくなった場合。

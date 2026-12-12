@@ -418,9 +418,9 @@ MasterとProjectは別Repositoryのまま維持し、進捗・仕様をコピー
 
 ## Public / Private Boundary
 
-`ai-master` はPublicです。
+`ai-master` はPrivateです（2026-12-12〜、ADR-019）。認証のないツール・Connectorからは読めないため、新しいAgentを接続する場合は `ai-master` への読み取り権限を実アクセスで確認してから `CONNECTED` と記録します。
 
-Private Repositoryの名前・存在・内部情報は、明示承認なしにこのPublic Masterへ記録しません。
+Private Repositoryの名前・存在・内部情報は、Private化後も従来どおり明示承認なしにこのMasterへ記録しません。
 
 ## Automatic Update Rule
 
@@ -440,7 +440,7 @@ Private Repositoryの名前・存在・内部情報は、明示承認なしに�
 - Secret / Token / Credential / 接続用秘密情報名を記録しない
 - 既存項目と重複させない
 - 1 Projectでの成功を全Project共通と扱わない
-- Public MasterへPrivate Repository情報を無断で記録しない
+- MasterへPrivate Repository情報を無断で記録しない
 
 `ai-master` へのWRITE権限がない場合は、未記載であることと追記すべき内容をユーザーへ報告します。
 
