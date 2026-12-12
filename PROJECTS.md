@@ -217,7 +217,7 @@ Startup:
 
 ## Private Repositories
 
-このMasterはPublicのため、Private Repositoryの名前・存在・内部情報は明示承認なしに掲載しません。
+このMasterはPrivateですが（ADR-019）、Private Repositoryの名前・存在・内部情報は従来どおり明示承認なしに掲載しません。
 
 Private Projectで作業する場合は、認証済みGitHubから対象Repositoryを直接特定し、MasterのGLOBALルールを適用したうえでProject側の正本を読みます。
 

@@ -65,6 +65,6 @@ GitHubのIssue / PR / Actions / Commitを現在状態の記録に使います。
 
 MasterからProjectへは `PROJECTS.md` のRepository名で移動し、原則として現在のdefault branchを取得します。Project側からMasterを参照する固定入口は `oosaka0123-sudo/ai-master` です。
 
-## Public Master
+## Private Master
 
-このRepositoryはPublicです。Private Repositoryの存在・名前・内部情報は、明示承認なしに掲載しません。
+このRepositoryは2026-12-12からPrivateです（ADR-019）。参照できるのはオーナーと、認証済みのAIエージェント（Claude GitHub App経由のClaude Code、PC04のオーナー認証経由のGemini / Antigravity CLI等）です。Private Repositoryの存在・名前・内部情報は、Private化後も従来どおり明示承認なしに掲載しません。
